@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>과학사 최고의 발견 이미지 슬라이더 21~40위</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 'Pretendard' 폰트 import 및 사용 */
+        @import url('https://fastly.jsdelivr.net/gh/Project-Noonnu/noonfonts_2107@1.1/Pretendard-Regular.woff') format('woff');
+        body {
+            font-family: 'Pretendard-Regular', sans-serif;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Solvay_conference_1927.jpg/960px-Solvay_conference_1927.jpg');
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* 배경 이미지를 고정하여 스크롤 시 시차 효과를 줍니다. */
+        }
+        
+        /* 슬라이더 컨테이너 커스텀 스크롤바 */
+        .slider-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .slider-container::-webkit-scrollbar-track {
+            background: #e5e7eb;
+            border-radius: 10px;
+        }
+
+        .slider-container::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 10px;
+        }
+
+        /* 팝업 오버레이 애니메이션 */
+        .popup-overlay {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .popup-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* 팝업 컨테이너 애니메이션 */
+        .popup-container {
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .popup-overlay.active .popup-container {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- 메인 컨테이너 -->
+    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl p-8">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">🥉 41위 ~ 60위</h1>
+
+        <!-- 슬라이더 컨테이너 -->
+        <div id="slider-container" class="relative flex overflow-x-auto gap-4 p-4 -mx-4 slider-container">
+            <!-- 이미지 아이템들 (JavaScript에 의해 동적으로 추가될 예정) -->
+        </div>
+
+        <!-- 슬라이더 탐색 버튼 -->
+        <div class="flex justify-center mt-6 space-x-4">
+            <button id="prevBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-full transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+            <button id="nextBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-full transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 팝업 오버레이 -->
+    <div id="popup-overlay" class="popup-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <!-- 팝업 컨테이너 -->
+        <div class="popup-container bg-white rounded-2xl shadow-2xl overflow-hidden max-w-3xl w-full max-h-[90vh] flex flex-col">
+            <!-- 닫기 버튼 -->
+            <div class="flex justify-end p-4">
+                <button id="close-popup" class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <!-- 팝업 이미지 및 설명 컨테이너 -->
+            <div class="flex-grow overflow-y-auto">
+                <img id="popup-image" src="" alt="확대 이미지" class="w-full h-auto object-cover rounded-t-lg">
+                <div class="p-6">
+                    <h2 id="popup-title" class="text-2xl font-bold text-gray-800 mb-2"></h2>
+                    <p id="popup-description" class="text-gray-600 text-base leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 이미지 데이터 배열 (오류가 발생했던 이미지 URL을 안정적인 링크로 교체했습니다.)
+
+        const images = [
+            {
+                url: 'https://coimages.sciencemuseumgroup.org.uk/214/465/large_bab_a_89_plan_25_1840.jpg',
+                title: '41위 찰스 배비지의 해석 기관(1837)',
+                description: '배비지는 프로그램으로 작동하는 기계식 계산기를 설계했습니다. 비록 완성하지 못했지만 최초의 컴퓨터로 불립니다. <br>사진 출처: Science Museum Group. Reproduction of drawing of atomic formulae by John Dalton. 1925-421/2 Science Museum Group Collection Online. Accessed 12 August 2025.'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Edison_incandescent_lights.jpg/640px-Edison_incandescent_lights.jpg',
+                title: '42위 에디슨의 전구(1879)',
+                description: '에디슨은 백열전구를 개선해 전기를 이용한 조명을 상용화했습니다. 이로써 전기 조명 시대가 열렸습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/VoltaBattery.JPG/500px-VoltaBattery.JPG?20250731200109',
+                title: '43위 알레산드로 볼타의 전지(1800)',
+                description: '볼타는 세계 최초로 전지를 만들었습니다. 그의 발명 덕분에 사람들은 지속적으로 전기를 사용할 수 있게 되었습니다. <br>사진 출처: 위키미디어, By I, GuidoB, CC BY-SA 3.0'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/LED_macro_blue.jpg/640px-LED_macro_blue.jpg',
+                title: '44위 청색 LED(1994)',
+                description: '나카무라 슈지는 청색 LED를 개발했습니다. 이 발명은 백색광, 디스플레이, 고효율 조명에 큰 변화를 주었습니다. <br>사진 출처: Nature'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/First_flight2.jpg/250px-First_flight2.jpg',
+                title: '45위 라이트 형제의 비행기(1903)',
+                description: '라이트 형제는 1903년 동력 비행에 성공했습니다. 이 성공은 현대 항공 시대의 시작이 되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Patentmotorwagen_mit_Benz.jpg/250px-Patentmotorwagen_mit_Benz.jpg',
+                title: '46위 벤츠의 상용자동차와 자동차 여행(1885,1888)',
+                description: '칼 벤츠는 첫 상용 자동차를 만들었고, 그의 아내 베르타 벤츠는 최초의 장거리 자동차 여행을 했습니다. 이 사건은 자동차 시대의 시작을 알렸습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://i.namu.wiki/i/WDRFJH0eWgI5KizERmidAMF-M-vPS-SWs96z0mFSOdiEc6QXWgvfgy8nJOQNq1FOpq9GsYxc0TXnsBsALQ7Vxw.webp',
+                title: '47위 MSG 발견(1908)',
+                description: '이케다 기쿠나는 다시마에서 맛 성분인 MSG를 추출했습니다. 이후 MSG는 전 세계적으로 널리 사용되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Horn_Antenna-in_Holmdel%2C_New_Jersey_-_restoration1.jpg/1280px-Horn_Antenna-in_Holmdel%2C_New_Jersey_-_restoration1.jpg',
+                title: '48위 우주 배경 복사 발견(1965)',
+                description: '펜지어스와 윌슨은 우주 전역에 퍼진 마이크로파 신호를 발견했습니다. 이 신호는 빅뱅 이론을 뒷받침했습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Windows_1.01_Bootscreen_20201222_EN.png/640px-Windows_1.01_Bootscreen_20201222_EN.png',
+                title: '49위 윈도우 운영체제 발표(1985)',
+                description: '마이크로소프트는 그래픽 인터페이스를 갖춘 윈도우를 발표했습니다. 이는 PC 대중화의 중요한 계기가 되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/9/96/GPS_Block_1_satellite.jpg',
+                title: '50위 GPS 위성 발사(1978)',
+                description: '1978년 미국은 첫 GPS 위성을 발사했습니다. GPS는 위치와 시간을 전 세계 어디서나 알 수 있게 했습니다. <br>사진 출처: http://www.astronautix.com/g/gpsblock1.html'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Plates_tect2_ko.svg/1280px-Plates_tect2_ko.svg.png',
+                title: '51위 판구조론(1968)',
+                description: '모건은 지구의 껍질이 여러 판으로 나뉘어 움직인다고 설명했습니다. 이 이론은 지진과 화산을 이해하는 데 도움을 주었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://themalteseherald.com/wp-content/uploads/2024/10/Screenshot-2024-10-31-194129.jpg',
+                title: '52위 비트코인 백서(2008)',
+                description: '사토시 나카모토는 블록체인 기술을 바탕으로 비트코인을 제안했습니다. 블록체인은 암호화폐와 다양한 기술의 기반이 되었습니다. <br>사진 출처: bitcoin.org'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/ChatGPT_logo.svg/640px-ChatGPT_logo.svg.png',
+                title: '53위 인공지능 발전과 LLM 모델(2010~)',
+                description: '인공지능은 빠르게 발전했고 2020년 ChatGPT 같은 대형 언어 모델이 등장했습니다. 이로써 AI가 일상에서도 활용되기 시작했습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://cdn.pixabay.com/photo/2021/08/19/08/45/vaccine-6557420_1280.jpg',
+                title: '54위 mRNA 백신(2020)',
+                description: 'mRNA 백신은 몸에 유전 정보를 넣어 면역 반응을 일으킵니다. 2020년 코로나19 대응에 큰 성과를 내었습니다. <br>사진 출처: 픽사베이'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/IBM_Q_system_%28Fraunhofer_2%29.jpg/1280px-IBM_Q_system_%28Fraunhofer_2%29.jpg',
+                title: '55위 양자컴퓨팅(1990~)',
+                description: '양자 컴퓨터는 양자의 특성을 이용해 기존 컴퓨터보다 훨씬 빠른 계산을 할 수 있습니다. 이 연구는 1990년대부터 활발히 진행되었습니다. <br>사진 출처: By IBM Research - https://www.flickr.com/photos/ibm_research_zurich/51248690716/, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=108205707'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Apple_Vision_Pro_on_display_in_Toronto%2C_Canada_-_Aug_2024.jpg/960px-Apple_Vision_Pro_on_display_in_Toronto%2C_Canada_-_Aug_2024.jpg?20241202161421',
+                title: '56위 VR과 AR(2010s~)',
+                description: '가상현실(VR)과 증강현실(AR)은 가짜 세계를 보여주거나 현실 위에 정보를 더해줍니다. 게임, 교육, 산업에서 새로운 경험을 만들고 있습니다. <br>위키미디어, By LR.127 - Own work, CC BY 4.0,'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Unimate_pouring_coffee_for_a_woman_at_Biltmore_Hotel%2C_1967.jpg/1024px-Unimate_pouring_coffee_for_a_woman_at_Biltmore_Hotel%2C_1967.jpg',
+                title: '57위 유니메이트 로봇(1961)',
+                description: '유니메이트는 최초의 산업용 로봇으로 자동차 공장에 사용되었습니다. 이후 로봇은 다양한 분야로 널리 퍼졌습니다. <br>사진 출처: EHT Collaboration; ALMA (ESO/NAOJ/NRAO), Goddi et al.; VLBA (NRAO), Kravchenko et al.; J.C. Algaba, I. Martí-Vidal'
+            },
+            {
+                url: 'https://cdn.pixabay.com/photo/2019/10/01/17/36/solar-cells-4518932_1280.jpg',
+                title: '58위 신재생 에너지 발전(2000s~)',
+                description: '2000년대 이후 태양광, 풍력, 수력 발전은 화석 연료 사용을 줄였습니다. 이는 환경 보호와 기후 변화 대응에 기여했습니다. <br>사진 출처: 픽사베이'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/JARVIK_7_artificial_heart.jpg/250px-JARVIK_7_artificial_heart.jpg',
+                title: '59위 인공심장 특허(1969)',
+                description: '인공심장은 몸속에서 혈액을 펌프질하는 장치입니다. 이 발명은 심장 기능을 대신할 수 있게 해 의학 발전에 큰 도움이 되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            },
+            {
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Katherine_johnson_john_glenn.png/640px-Katherine_johnson_john_glenn.png',
+                title: '60위 캐서린 존슨의 우주선 궤도 계산(1958~1963)',
+                description: '존슨은 미국 우주선 궤도 계산에 참여했습니다. 그녀의 계산 덕분에 우주 비행이 성공할 수 있었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+            }
+        ];
+
+        // DOM 요소 가져오기
+        const sliderContainer = document.getElementById('slider-container');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const popupOverlay = document.getElementById('popup-overlay');
+        const closePopupBtn = document.getElementById('close-popup');
+        const popupImage = document.getElementById('popup-image');
+        const popupTitle = document.getElementById('popup-title');
+        const popupDescription = document.getElementById('popup-description');
+        
+        // 이미지 아이템 생성
+        function createSliderItems() {
+            images.forEach(image => {
+                const imgContainer = document.createElement('div');
+                // 이미지 높이를 h-64로 변경하고, 내부 요소의 위치를 위해 relative 클래스 추가
+                imgContainer.className = 'relative flex-shrink-0 w-64 h-64 rounded-xl overflow-hidden shadow-md cursor-pointer transform transition-transform duration-300 hover:scale-105';
+                imgContainer.onclick = () => openPopup(image);
+
+                const img = document.createElement('img');
+                img.src = image.url;
+                img.alt = image.title;
+                img.className = 'w-full h-full object-cover';
+                imgContainer.appendChild(img);
+                
+                // 사진 위에 제목을 표시하는 요소 추가
+                const titleOverlay = document.createElement('div');
+                titleOverlay.className = 'absolute bottom-0 left-0 right-0 p-2 bg-black bg-opacity-50 text-white text-center text-sm font-bold truncate rounded-b-xl';
+                titleOverlay.textContent = image.title;
+                imgContainer.appendChild(titleOverlay);
+                
+                sliderContainer.appendChild(imgContainer);
+            });
+        }
+
+        // 팝업 열기 함수
+        function openPopup(image) {
+            popupImage.src = image.url;
+            popupImage.alt = image.title;
+            popupTitle.textContent = image.title;
+            popupDescription.innerHTML = image.description;
+            popupOverlay.classList.add('active');
+        }
+
+        // 팝업 닫기 함수
+        function closePopup() {
+            popupOverlay.classList.remove('active');
+        }
+
+        // 슬라이더 스크롤 함수
+        function scrollSlider(direction) {
+            const scrollAmount = 300; // 스크롤할 거리 (px)
+            const currentScroll = sliderContainer.scrollLeft;
+
+            if (direction === 'next') {
+                sliderContainer.scrollTo({
+                    left: currentScroll + scrollAmount,
+                    behavior: 'smooth'
+                });
+            } else {
+                sliderContainer.scrollTo({
+                    left: currentScroll - scrollAmount,
+                    behavior: 'smooth'
+                });
+            }
+        }
+        
+        // 이벤트 리스너 설정
+        document.addEventListener('DOMContentLoaded', () => {
+            createSliderItems();
+            prevBtn.addEventListener('click', () => scrollSlider('prev'));
+            nextBtn.addEventListener('click', () => scrollSlider('next'));
+            closePopupBtn.addEventListener('click', closePopup);
+            
+            // 팝업 외부 클릭 시 닫기
+            popupOverlay.addEventListener('click', (e) => {
+                if (e.target.id === 'popup-overlay') {
+                    closePopup();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
